@@ -1,0 +1,21 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  agent:
+    build: ./agent
+    container_name: langgraph-agent
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=qwen2.5:3b-instruct
+    depends_on:
+      - ollama
+    restart: unless-stopped
+volumes:
+  ollama:
